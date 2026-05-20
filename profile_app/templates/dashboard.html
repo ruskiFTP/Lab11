@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 500px; margin: auto; }
+        .profile-card { border: 1px solid #ccc; padding: 20px; text-align: center; border-radius: 10px; }
+        .profile-img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 2px solid #333; }
+        .flash { padding: 10px; margin-bottom: 15px; border-radius: 5px; }
+        .flash.success { background-color: #d4edda; color: #155724; }
+        .flash.error { background-color: #f8d7da; color: #721c24; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <div class="profile-card">
+        <h2>My Dashboard</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if user.image_filename %}
+            <img src="{{ url_for('static', filename='uploads/' + user.image_filename) }}" alt="Profile Picture" class="profile-img">
+        {% else %}
+            <p>No profile picture uploaded.</p>
+        {% endif %}
+
+        <h3>Welcome, {{ user.display_name }}!</h3>
+
+        <hr>
+
+        <form action="{{ url_for('update_profile') }}" method="POST" enctype="multipart/form-data">
+            
+            <div class="form-group">
+                <label for="display_name">Update Display Name:</label><br>
+                <input type="text" id="display_name" name="display_name" value="{{ user.display_name }}" required style="width: 100%;">
+            </div>
+
+            <div class="form-group">
+                <label for="profile_picture">Upload New Profile Picture (JPG, PNG):</label><br>
+                <input type="file" id="profile_picture" name="profile_picture" accept=".jpg, .jpeg, .png">
+            </div>
+
+            <button type="submit" style="padding: 10px 20px; cursor: pointer;">Save Profile</button>
+        </form>
+    </div>
+
+</body>
+</html>
